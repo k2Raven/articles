@@ -2,7 +2,9 @@ from urllib.parse import urlencode
 
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.db.models import Q
+from django.http import JsonResponse
 from django.urls import reverse, reverse_lazy
+from django.views import View
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from webapp.forms import ArticleForm, SimpleSearchForm
@@ -88,3 +90,12 @@ class ArticleDeleteView(PermissionRequiredMixin, DeleteView):
     model = Article
     success_url = reverse_lazy('webapp:article_list')
     permission_required = 'webapp.delete_article'
+
+
+class TestView(View):
+    def get(self, request, *args, **kwargs):
+        print(args)
+        print(kwargs)
+        print(self.request.user)
+        return JsonResponse({'test': 123, 'qwe': 'Text'})
+

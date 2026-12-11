@@ -25,6 +25,10 @@
                                href="{% url 'webapp:article_delete' article.pk %}"
                                class="btn-solid theme-danger">Удалить</a>
                             {% endif %}
+
+                            <a role="button"
+                               href="{% url 'webapp:test' article.pk %}"
+                               class="btn-solid theme-success button_press">Нажми</a>
                         </div>
                     </div>
                 </div>
