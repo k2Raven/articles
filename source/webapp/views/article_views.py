@@ -1,10 +1,13 @@
+import json
+from http import HTTPStatus
 from urllib.parse import urlencode
 
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.db.models import Q
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse, HttpResponseNotAllowed
 from django.urls import reverse, reverse_lazy
 from django.views import View
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from webapp.forms import ArticleForm, SimpleSearchForm
@@ -94,8 +97,46 @@ class ArticleDeleteView(PermissionRequiredMixin, DeleteView):
 
 class TestView(View):
     def get(self, request, *args, **kwargs):
+        answer = {'test': 123, 'qwe': 'Text'}
+
         print(args)
         print(kwargs)
         print(self.request.user)
-        return JsonResponse({'test': 123, 'qwe': 'Text'})
+        if self.request.body:
+            print(self.request.body)
+            answer['body'] = json.loads(self.request.body)
+        return JsonResponse(answer)
 
+    def post(self, request, *args, **kwargs):
+        answer = {'test': 123, 'qwe': 'Text'}
+
+        print(args)
+        print(kwargs)
+        print(self.request.user)
+        if self.request.body:
+            print(self.request.body)
+            answer['body'] = json.loads(self.request.body)
+        return JsonResponse(answer)
+
+
+@ensure_csrf_cookie
+def get_token_view(request, *args, **kwargs):
+    if request.method == 'GET':
+        return HttpResponse()
+    return HttpResponseNotAllowed('Only GET request are allowed')
+
+
+class ArticleApiView(View):
+    def get(self, request, *args, **kwargs):
+        fields = ('id', 'title', 'content', 'author', 'status', 'created_at', 'updated_at')
+        articles = Article.objects.values(*fields)
+        return JsonResponse(list(articles), safe=False)
+
+    def post(self, request, *args, **kwargs):
+        if request.body:
+            data = json.loads(request.body)
+            article = Article.objects.create(**data)
+            data['id'] = article.id
+            return JsonResponse(data, status=HTTPStatus.CREATED)
+        else:
+            return JsonResponse({'error': 'No data provided'}, status=HTTPStatus.BAD_REQUEST)
